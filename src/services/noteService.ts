@@ -34,9 +34,12 @@ export async function createNote(note: NewNote): Promise<Note> {
   return data;
 }
 export async function deleteNote(id: Note['id']): Promise<Note> {
-  const { data } = await noteApi.delete<Note>(
-    `/notes/${encodeURIComponent(id)}`,
-  );
+  // Vercel may preserve the original URL while adding rewrite params. Call the
+  // function directly in production so the exact validated route is unambiguous.
+  const { data } =
+    import.meta.env.MODE === 'fixture'
+      ? await noteApi.delete<Note>(`/notes/${encodeURIComponent(id)}`)
+      : await noteApi.delete<Note>('/note-item', { params: { noteId: id } });
   return data;
 }
 export function getErrorMessage(error: unknown): string {

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AxiosHeaders,
   type AxiosAdapter,
@@ -17,6 +17,7 @@ import { noteTags } from '../src/types/note';
 const originalAdapter = noteApi.defaults.adapter;
 afterEach(() => {
   noteApi.defaults.adapter = originalAdapter;
+  vi.unstubAllEnvs();
 });
 describe('API contract and fixtures', () => {
   it('serializes list params and returns the documented envelope', async () => {
@@ -74,6 +75,25 @@ describe('API contract and fixtures', () => {
     expect(await deleteNote(note.id)).toEqual(note);
     expect(requests[1].url).toBe(`/notes/${note.id}`);
     expect(requests[1].method).toBe('delete');
+  });
+  it('deletes through the direct production function and preserves the documented 200 Note', async () => {
+    vi.stubEnv('MODE', 'production');
+    const note = { ...makeNotes(1)[0], id: '655fa51f8610c998ac7ddeda' };
+    const adapter: AxiosAdapter = async (config) => {
+      expect(config.method).toBe('delete');
+      expect(config.baseURL).toBe('/api');
+      expect(config.url).toBe('/note-item');
+      expect(config.params).toEqual({ noteId: note.id });
+      return {
+        data: note,
+        status: 200,
+        statusText: 'OK',
+        headers: new AxiosHeaders(),
+        config,
+      };
+    };
+    noteApi.defaults.adapter = adapter;
+    await expect(deleteNote(note.id)).resolves.toEqual(note);
   });
   it('passes cancellation to Axios', async () => {
     const controller = new AbortController();
