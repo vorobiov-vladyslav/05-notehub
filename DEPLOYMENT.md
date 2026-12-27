@@ -1,14 +1,28 @@
-# Deploy NoteHub for review
+# Deploy the public NoteHub coursework demo
 
-This production build uses Vite and Vercel Node functions. It is not the original standalone synthetic preview. Import the repository with the Vite preset; run the normal `npm run build` (not the fixture build). Set the following for the production environment:
+Import the repository with the Vite preset and Node.js 24, and run the normal
+`npm run build`. Production uses Vercel Node functions, not the local fixture API.
+Set the following server-side variables in Vercel Production:
 
-- `NOTEHUB_TOKEN`: dedicated disposable GoIT NoteHub test-account token. Do not use an account with personal notes.
-- `NOTEHUB_ACCESS_CODE`: random, at least 24 characters. Give only to the authorized evaluator through a private course channel. It grants read/create/delete access to the same disposable dataset. Do not publish it with the site URL.
-- `NOTEHUB_SESSION_SECRET`: independent random value, at least 32 characters. Rotating it invalidates issued sessions. Rotate both it and the code to revoke reviewer access after grading.
-- `NOTEHUB_ORIGIN`: canonical HTTPS site origin, without trailing slash. Writes and sessions from another origin are rejected.
+- `NOTEHUB_TOKEN`: server-only GoIT token for a dedicated, disposable account
+  containing synthetic coursework notes only. Never prefix with `VITE_`.
+- `NOTEHUB_ORIGIN`: canonical HTTPS origin of the public production URL,
+  without trailing slash.
+- `NOTEHUB_PUBLIC_DEMO=true`: opt in to anonymous access to the shared demo.
+  Unset or false leaves the notes API unavailable. Missing token or invalid
+  origin also fails closed.
 
-Do not use `VITE_NOTEHUB_TOKEN` or put values in source or chat. The same-origin app obtains a signed eight-hour Secure, HttpOnly, SameSite=Strict cookie after code verification. All note routes verify it; mutations also verify Origin. There is no anonymous or fallback production fixture route. The restricted token is used only for the fixed GoIT notes host and supported homework endpoints. This is intentionally one shared disposable reviewer workspace, not separate user data partitions. Keep production secrets out of previews, and test with the exact configured production domain.
+This shared collection is public: anyone who visits can see, create, or delete
+notes. Do not enter personal information or point the server at a private
+collection. The app shows this warning. The token stays on the server and is
+used only for the fixed GoIT notes endpoint. Writes require the configured
+Origin, and method, route, query, and body validation still apply. Origin
+checking prevents cross-site browser writes; it does not authenticate visitors.
 
-Run locally without credentials using `npm run dev:fixture`, or build with `npm run build:fixture` before `npm run test:e2e`. For production proof, use `npm run build`, `npm test`, and `npm run format:check`. Production auth/CRUD tests use a local HTTP server and mocked upstream; they do not establish live GoIT access or Vercel routing. Before submission verify signed-out denial, evaluator login, list/search/pagination, create/delete of one labeled throwaway note, and that no token appears in client network requests/bundle. The literal LMS VITE-token instruction is not followed; keep the server-only choice explicit at handoff.
-
-Older README, HANDOFF, SAFE-ACCESS and evidence files in the source archive describe the original fixture implementation; this file supersedes their deployment instructions.
+For local fixture work use `npm run dev:fixture`. Run `npm run build`,
+`npm test`, and `npm run format:check`; run `npm run build:fixture` before
+`npm run test:e2e`. Tests use synthetic data. After deploying, verify the public
+URL opens without sign-in, list/search and pagination work, and a labeled
+throwaway note can be created, reloaded, and removed. Verify the production
+bundle and requests do not expose the GoIT token. The literal LMS VITE-token
+instruction is not followed because that would expose the credential.

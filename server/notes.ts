@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { noteTags } from '../src/types/note.js';
-import { authorized, readJson, safe, sameOrigin } from './access.js';
+import { publicDemoConfigured, readJson, safe, sameOrigin } from './http.js';
 
 function note(raw: unknown) {
   if (!raw || typeof raw !== 'object') throw Error();
@@ -22,7 +22,8 @@ export async function notes(
   res: ServerResponse,
   item: boolean,
 ) {
-  if (!authorized(req)) return safe(res, 401, { message: 'Access denied' });
+  if (!publicDemoConfigured())
+    return safe(res, 503, { message: 'Demo unavailable' });
   const method = req.method ?? '';
   if (!(item ? ['GET', 'DELETE'] : ['GET', 'POST']).includes(method))
     return safe(res, 405, { message: 'Method not allowed' });

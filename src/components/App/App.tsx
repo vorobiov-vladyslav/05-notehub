@@ -38,10 +38,15 @@ export default function App() {
   return (
     <main className={css.app}>
       <h1>NoteHub</h1>
-      {import.meta.env.MODE === 'fixture' && (
+      {import.meta.env.MODE === 'fixture' ? (
         <p className={css.demo}>
           Local demo · Synthetic notes only. Changes reset when the server
           restarts.
+        </p>
+      ) : (
+        <p className={css.demo}>
+          Public homework demo. Anyone can see, create, or delete notes here. Do
+          not enter personal information.
         </p>
       )}
       <header className={css.toolbar}>
