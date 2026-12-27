@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { noteTags } from '../src/types/note';
-import { authorized, readJson, safe, sameOrigin } from './access';
+import { noteTags } from '../src/types/note.js';
+import { authorized, readJson, safe, sameOrigin } from './access.js';
 
 function note(raw: unknown) {
   if (!raw || typeof raw !== 'object') throw Error();

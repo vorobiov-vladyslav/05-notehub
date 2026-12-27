@@ -1,1 +1,1 @@
-export { session as default } from '../server/access';
+export { session as default } from '../server/access.js';

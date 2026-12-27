@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { noteTags, type Note, type NoteTag } from '../src/types/note';
+import { noteTags, type Note, type NoteTag } from '../src/types/note.js';
 
 export function makeNotes(count = 40): Note[] {
   return Array.from({ length: count }, (_, index) => ({
