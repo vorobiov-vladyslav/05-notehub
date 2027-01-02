@@ -76,25 +76,65 @@ describe('API contract and fixtures', () => {
     expect(requests[1].url).toBe(`/notes/${note.id}`);
     expect(requests[1].method).toBe('delete');
   });
-  it('deletes through the direct production function and preserves the documented 200 Note', async () => {
-    vi.stubEnv('MODE', 'production');
-    const note = { ...makeNotes(1)[0], id: '655fa51f8610c998ac7ddeda' };
-    const adapter: AxiosAdapter = async (config) => {
-      expect(config.method).toBe('delete');
-      expect(config.baseURL).toBe('/api');
-      expect(config.url).toBe('/note-item');
-      expect(config.params).toEqual({ noteId: note.id });
-      return {
-        data: note,
-        status: 200,
-        statusText: 'OK',
-        headers: new AxiosHeaders(),
-        config,
+  it.each([
+    {
+      token: '',
+      baseURL: '/api',
+      deletePath: '/note-item',
+      authorization: undefined,
+    },
+    {
+      token: 'synthetic-client-canary',
+      baseURL: 'https://notehub-public.goit.study/api',
+      deletePath: '/notes/655fa51f8610c998ac7ddeda',
+      authorization: 'Bearer synthetic-client-canary',
+    },
+  ])(
+    'uses the correct notes API contract for $baseURL',
+    async ({ token, baseURL, deletePath, authorization }) => {
+      vi.stubEnv('MODE', 'production');
+      vi.stubEnv('VITE_NOTEHUB_TOKEN', token);
+      const note = { ...makeNotes(1)[0], id: '655fa51f8610c998ac7ddeda' };
+      const list = { notes: [note], totalPages: 2 };
+      const requests: InternalAxiosRequestConfig[] = [];
+      const controller = new AbortController();
+      noteApi.defaults.adapter = async (config) => {
+        requests.push(config);
+        return {
+          data: config.method === 'get' ? list : note,
+          status: config.method === 'post' ? 201 : 200,
+          statusText: 'OK',
+          headers: new AxiosHeaders(),
+          config,
+        };
       };
-    };
-    noteApi.defaults.adapter = adapter;
-    await expect(deleteNote(note.id)).resolves.toEqual(note);
-  });
+      const params = { page: 2, perPage: 12, search: 'meeting' };
+      const body = { title: note.title, content: note.content, tag: note.tag };
+      await expect(
+        fetchNotes({ ...params, signal: controller.signal }),
+      ).resolves.toEqual(list);
+      await expect(createNote(body)).resolves.toEqual(note);
+      await expect(deleteNote(note.id)).resolves.toEqual(note);
+      expect(
+        requests.map(({ method, url, baseURL, headers }) => [
+          method,
+          url,
+          baseURL,
+          headers.get('Authorization'),
+        ]),
+      ).toEqual([
+        ['get', '/notes', baseURL, authorization],
+        ['post', '/notes', baseURL, authorization],
+        ['delete', deletePath, baseURL, authorization],
+      ]);
+      expect(requests[0].params).toEqual(params);
+      expect(requests[0].signal).toBe(controller.signal);
+      expect(JSON.parse(requests[1].data as string)).toEqual(body);
+      expect(requests[2].params).toEqual(
+        token ? undefined : { noteId: note.id },
+      );
+    },
+  );
   it('passes cancellation to Axios', async () => {
     const controller = new AbortController();
     controller.abort();

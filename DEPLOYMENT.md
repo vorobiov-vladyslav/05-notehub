@@ -23,5 +23,8 @@ For local fixture work use `npm run dev:fixture`. Run `npm run build`,
 `npm run test:e2e`. Tests use synthetic data. After deploying, verify the public
 URL opens without sign-in, list/search and pagination work, and a labeled
 throwaway note can be created, reloaded, and removed. Verify the production
-bundle and requests do not expose the GoIT token. The literal LMS VITE-token
-instruction is not followed because that would expose the credential.
+bundle and requests do not expose the GoIT token. The client also supports the
+coursework's direct Axios configuration via
+`VITE_NOTEHUB_TOKEN` when explicitly set. Leave this variable unset or empty
+for public deployment; Vite embeds all such variables in the client bundle.
+The deployed app uses the server-side configuration above.

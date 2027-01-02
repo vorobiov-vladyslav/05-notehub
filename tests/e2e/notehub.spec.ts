@@ -182,7 +182,7 @@ test('modal supports portal, focus trap, backdrop, Escape, Cancel, and scroll re
   ).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Title', { exact: true })).toBeFocused();
-  await dialog.click();
+  await dialog.locator('div[tabindex="-1"]').click();
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);

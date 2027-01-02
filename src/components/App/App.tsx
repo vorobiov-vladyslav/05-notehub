@@ -36,8 +36,7 @@ export default function App() {
     notes.data && filters.page > Math.max(1, notes.data.totalPages),
   );
   return (
-    <main className={css.app}>
-      <h1>NoteHub</h1>
+    <div className={css.app}>
       {import.meta.env.MODE === 'fixture' ? (
         <p className={css.demo}>
           Local demo · Synthetic notes only. Changes reset when the server
@@ -100,6 +99,6 @@ export default function App() {
           />
         </Modal>
       )}
-    </main>
+    </div>
   );
 }

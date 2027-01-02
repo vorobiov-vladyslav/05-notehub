@@ -64,19 +64,15 @@ export default function Modal({ children, onClose, label }: ModalProps) {
   return createPortal(
     <div
       className={css.backdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
       data-testid="modal-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div
-        ref={dialogRef}
-        className={css.modal}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        tabIndex={-1}
-      >
+      <div ref={dialogRef} className={css.modal} tabIndex={-1}>
         {children}
       </div>
     </div>,

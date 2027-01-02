@@ -57,6 +57,7 @@ export default function NoteForm({ onCancel, onSuccess }: NoteFormProps) {
               className={css.input}
               id="title"
               name="title"
+              type="text"
               disabled={isSubmitting}
               aria-invalid={Boolean(touched.title && errors.title)}
               aria-describedby="title-error"
@@ -75,7 +76,7 @@ export default function NoteForm({ onCancel, onSuccess }: NoteFormProps) {
               as="textarea"
               id="content"
               name="content"
-              rows={5}
+              rows={8}
               disabled={isSubmitting}
               aria-invalid={Boolean(touched.content && errors.content)}
               aria-describedby="content-error"
