@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import list from '../api/notes';
 import item from '../api/note-item';
 
-it('fails closed until explicitly configured and exercises public notes operations through HTTP', async () => {
+it('fails closed without server configuration and exercises notes operations through HTTP', async () => {
   const app = createServer((req, res) => {
     void (req.url?.split('?')[0] === '/api/note-item' ? item : list)(req, res);
   });
@@ -42,15 +42,10 @@ it('fails closed until explicitly configured and exercises public notes operatio
       headers: from ? { origin: from } : {},
     });
   try {
-    for (const enabled of [undefined, 'false', 'yes']) {
-      vi.stubEnv('NOTEHUB_PUBLIC_DEMO', enabled);
-      expect((await client('/api/notes')).status).toBe(503);
-      expect((await post(data)).status).toBe(503);
-      expect((await remove(origin)).status).toBe(503);
-    }
-    vi.stubEnv('NOTEHUB_PUBLIC_DEMO', 'true');
     vi.stubEnv('NOTEHUB_TOKEN', '');
     expect((await client('/api/notes')).status).toBe(503);
+    expect((await post(data)).status).toBe(503);
+    expect((await remove(origin)).status).toBe(503);
     vi.stubEnv('NOTEHUB_TOKEN', 'synthetic-server-canary');
     for (const invalid of [
       '',

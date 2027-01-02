@@ -43,12 +43,7 @@ export default function App() {
           Local demo · Synthetic notes only. Changes reset when the server
           restarts.
         </p>
-      ) : (
-        <p className={css.demo}>
-          Public homework demo. Anyone can see, create, or delete notes here. Do
-          not enter personal information.
-        </p>
-      )}
+      ) : null}
       <header className={css.toolbar}>
         <SearchBox
           value={searchInput}

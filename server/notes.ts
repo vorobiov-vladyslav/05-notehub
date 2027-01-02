@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { noteTags } from '../src/types/note.js';
-import { publicDemoConfigured, readJson, safe, sameOrigin } from './http.js';
+import { notesConfigured, readJson, safe, sameOrigin } from './http.js';
 
 function note(raw: unknown) {
   if (!raw || typeof raw !== 'object') throw Error();
@@ -22,7 +22,7 @@ export async function notes(
   res: ServerResponse,
   item: boolean,
 ) {
-  if (!publicDemoConfigured())
+  if (!notesConfigured())
     return safe(res, 503, { message: 'Demo unavailable' });
   const method = req.method ?? '';
   if (!(item ? ['GET', 'DELETE'] : ['GET', 'POST']).includes(method))

@@ -32,12 +32,8 @@ export async function readJson(
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
   return data as Record<string, unknown>;
 }
-export function publicDemoConfigured(): boolean {
-  if (
-    process.env.NOTEHUB_PUBLIC_DEMO !== 'true' ||
-    !process.env.NOTEHUB_TOKEN?.trim()
-  )
-    return false;
+export function notesConfigured(): boolean {
+  if (!process.env.NOTEHUB_TOKEN?.trim()) return false;
   const origin = process.env.NOTEHUB_ORIGIN;
   if (!origin) return false;
   try {
