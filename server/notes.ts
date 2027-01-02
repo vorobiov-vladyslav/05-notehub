@@ -23,7 +23,7 @@ export async function notes(
   item: boolean,
 ) {
   if (!notesConfigured())
-    return safe(res, 503, { message: 'Demo unavailable' });
+    return safe(res, 503, { message: 'Note service unavailable' });
   const method = req.method ?? '';
   if (!(item ? ['GET', 'DELETE'] : ['GET', 'POST']).includes(method))
     return safe(res, 405, { message: 'Method not allowed' });

@@ -37,12 +37,6 @@ export default function App() {
   );
   return (
     <div className={css.app}>
-      {import.meta.env.MODE === 'fixture' ? (
-        <p className={css.demo}>
-          Local demo · Synthetic notes only. Changes reset when the server
-          restarts.
-        </p>
-      ) : null}
       <header className={css.toolbar}>
         <SearchBox
           value={searchInput}

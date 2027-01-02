@@ -43,7 +43,11 @@ it('fails closed without server configuration and exercises notes operations thr
     });
   try {
     vi.stubEnv('NOTEHUB_TOKEN', '');
-    expect((await client('/api/notes')).status).toBe(503);
+    const unavailable = await client('/api/notes');
+    expect(unavailable.status).toBe(503);
+    expect(await unavailable.json()).toEqual({
+      message: 'Note service unavailable',
+    });
     expect((await post(data)).status).toBe(503);
     expect((await remove(origin)).status).toBe(503);
     vi.stubEnv('NOTEHUB_TOKEN', 'synthetic-server-canary');

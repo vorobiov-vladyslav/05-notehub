@@ -30,11 +30,6 @@
   background-color: #0b5ed7;
 }
 
-.demo {
-  font-size: 13px;
-  color: #495057;
-  margin: 4px 0;
-}
 .toolbar {
   gap: 12px;
   flex-wrap: wrap;
